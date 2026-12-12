@@ -473,6 +473,10 @@ public struct CharData()
     [JsonIgnore]
     public string WorldName => this.World?.Name.ExtractText() ?? "???";
 
+    [JsonIgnore]
+    public string Datacenter =>
+        Svc.Data.GetExcelSheet<WorldDCGroupType>().GetRowOrDefault(this.World?.Unknown0 ?? 0u)?.Name.ToString() ?? string.Empty;
+
     public string GetName() =>
         this.Name.Length != 0 ? Censor.Character(this.Name, this.WorldName) : this.CID.ToString();
 
@@ -554,6 +558,8 @@ public class FCData
 
     [JsonIgnore]
     public World? World => field ??= ExcelWorldHelper.Get(this.HomeWorldId);
+
+
     public ulong        Id                               { get; set; }
     public string       FCName                           { get; set; } = string.Empty;
     public string       Tag                              { get; set; } = string.Empty;
@@ -674,7 +680,8 @@ public class FCData
     public string WorldName => this.World?.Name.ToString() ?? "??";
 
     [JsonIgnore]
-    public string Datacenter => this.World?.DataCenter.ValueNullable?.Name.ToString() ?? string.Empty;
+    public string Datacenter => 
+        Svc.Data.GetExcelSheet<WorldDCGroupType>().GetRowOrDefault(this.World?.Unknown0 ?? 0u)?.Name.ToString() ?? string.Empty;
 
     [JsonIgnore]
     public string Region => FCTrackerTheme.RegionString(this.World);

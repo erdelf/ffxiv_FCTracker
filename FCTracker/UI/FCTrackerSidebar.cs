@@ -63,8 +63,7 @@ public class FCTrackerSidebar(IFCDataProvider dataProvider)
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 4);
     }
 
-    private void DrawViewItem(string label, FontAwesomeIcon icon, string viewId, int count, Vector4? countColor = null,
-                              Vector4? pulseColor = null, string? pulseTooltip = null)
+    private void DrawViewItem(string label, FontAwesomeIcon icon, string viewId, int count, Vector4? countColor = null, Vector4? pulseColor = null, string? pulseTooltip = null)
     {
         bool isActive = this.ActiveViewId == viewId && this.SelectedWorld == null && this.SelectedDatacenter == null && this.SelectedRegion == null;
 
@@ -124,7 +123,13 @@ public class FCTrackerSidebar(IFCDataProvider dataProvider)
         Dictionary<string, List<string>> dcsByRegion = dataProvider.GetDatacentersByRegion();
         Dictionary<string, List<string>> worldsByDc = dataProvider.GetWorldsByDatacenter();
 
-        foreach (string region in dcsByRegion.Keys.OrderBy(r => r == "NA" ? 0 : r == "EU" ? 1 : r == "JP" ? 2 : 3))
+        foreach (string region in dcsByRegion.Keys.OrderBy(r => r switch
+                 {
+                     "NA" => 0,
+                     "EU" => 1,
+                     "JP" => 2,
+                     _ => 3
+                 }))
         {
             (int done, int ready, int upcoming, int total) = dataProvider.GetStatusCountsForRegion(region);
             if (total == 0) 

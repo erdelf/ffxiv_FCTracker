@@ -1,11 +1,13 @@
 ﻿namespace FCTracker.UI.Views;
 
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Text;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using ECommons.ExcelServices;
+using ECommons;
+using ECommons.DalamudServices;
 using ECommons.ImGuiMethods;
 using ECommons.IPC;
 using Lumina.Excel.Sheets;
@@ -14,9 +16,6 @@ using Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Dalamud.Game.Text;
-using Dalamud.Interface.Textures.TextureWraps;
-using ECommons;
 
 public class CharsView : IFCView
 {
@@ -124,7 +123,7 @@ public class CharsView : IFCView
         if (!table.Success) 
             return;
 
-        IEnumerable<IGrouping<World, CharData>> charWorlds = chars.GroupBy(ch => ch.World!.Value).OrderBy(g => g.Key.DataCenter.RowId);
+        IEnumerable<IGrouping<World, CharData>> charWorlds = chars.GroupBy(ch => ch.World!.Value).OrderBy(g => g.Key.Unknown0);
 
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("Char",          ImGuiTableColumnFlags.WidthFixed, 150);
@@ -153,10 +152,10 @@ public class CharsView : IFCView
         ImGui.TableNextColumn();
         FCTrackerWidgets.IconLabel(FCTrackerTheme.TextPrimary, FCTrackerTheme.GetRegionIcon(FCTrackerTheme.RegionString(world)), Censor.World(world.Name.ExtractText()));
 
-        if (!string.IsNullOrEmpty(world.DataCenter.ValueNullable?.Name.ExtractText()))
+        if (!string.IsNullOrEmpty(Svc.Data.GetExcelSheet<WorldDCGroupType>().GetRowOrDefault(world.Unknown0)?.Name.ExtractText()))
         {
             ImGui.SameLine();
-            FCTrackerWidgets.ColoredText(FCTrackerTheme.TextMuted, $"·  {world.DataCenter.ValueNullable?.Name.ExtractText()}");
+            FCTrackerWidgets.ColoredText(FCTrackerTheme.TextMuted, $"·  {Svc.Data.GetExcelSheet<WorldDCGroupType>().GetRowOrDefault(world.Unknown0)?.Name.ExtractText()}");
         }
 
         ImGui.TableNextColumn();
