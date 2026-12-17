@@ -53,6 +53,8 @@ public class AllFCsView : IFCView
                 ("Pending:", ctx.Data.GetPending30DayCount(), FCTrackerTheme.AccentOrange)
             ],
             right: [
+
+                ("Gil:", fcs.Sum(fc => fc.MemberCIDsResolved!.Sum(ch => (double) ch.InventoryData.Gil)), FCTrackerTheme.AccentYellow, null),
                 ("Salvage:", fcs.Sum(fc => fc.MemberCIDsResolved!.Sum(ch => ch.InventoryData.GetSalvageCount)), FCTrackerTheme.AccentYellow, () =>
                                                                                                                                              {
                                                                                                                                                  IEnumerable<int[]> counts = fcs.SelectMany(fc => fc.MemberCIDsResolved!.Select(ch => ch.InventoryData.GetSalvageCounts));
@@ -73,9 +75,9 @@ public class AllFCsView : IFCView
 
     private static void DrawFCTable(FCViewContext ctx)
     {
-        List<FCData> fcs = ctx.GetFilteredFCs().OrderBy(fc => fc.WorldName).ThenBy(fc => fc.FCName).ToList();
+        List<FCData> fcs = [.. ctx.GetFilteredFCs().OrderBy(fc => fc.WorldName).ThenBy(fc => fc.FCName)];
 
-        using var tableChild = ImRaii.Child("##FCTableArea", Vector2.Zero, false);
+        using ImRaii.ChildDisposable tableChild = ImRaii.Child("##FCTableArea", Vector2.Zero, false);
         if (!tableChild.Success) return;
 
         const ImGuiTableFlags flags = ImGuiTableFlags.ScrollY        |

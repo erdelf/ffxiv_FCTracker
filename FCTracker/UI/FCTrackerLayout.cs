@@ -1,12 +1,14 @@
 namespace FCTracker.UI;
 
-using System;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ImGuiMethods;
 using FCTracker.Services;
+using FFXIVClientStructs.FFXIV.Common.Lua;
+using System;
+using System.Globalization;
+using System.Numerics;
 
 public class FCTrackerLayout(IFCDataProvider dataProvider)
 {
@@ -63,7 +65,7 @@ public class FCTrackerLayout(IFCDataProvider dataProvider)
 
     public static void DrawSummaryStrip(
         (string Label, int Value, Vector4 DotColor)[]                         left,
-        (string Label, int Value, Vector4 DotColor, Func<string>? tooltip)[]? right)
+        (string Label, double Value, Vector4 DotColor, Func<string>? tooltip)[]? right)
     {
         using (ImRaii.PushColor(ImGuiCol.ChildBg, FCTrackerTheme.BackgroundCard))
         {
@@ -91,7 +93,7 @@ public class FCTrackerLayout(IFCDataProvider dataProvider)
                 ImGui.SetCursorPosX(posX);
 
                 isFirst = true;
-                foreach ((string label, int value, Vector4 dotColor, Func<string> tooltip) in right)
+                foreach ((string label, double value, Vector4 dotColor, Func<string> tooltip) in right)
                 {
                     if (!isFirst)
                         ImGui.SameLine(0, 24);
@@ -104,21 +106,21 @@ public class FCTrackerLayout(IFCDataProvider dataProvider)
         ImGui.Spacing();
     }
 
-    private static float MeasureBadgeGroupWidth((string Label, int Value, Vector4 DotColor, Func<string> tooltip)[] stats)
+    private static float MeasureBadgeGroupWidth((string Label, double Value, Vector4 DotColor, Func<string>? tooltip)[] stats)
     {
         float total = 0;
         for (int i = 0; i < stats.Length; i++)
         {
-            (string label, int value, _, _) = stats[i];
+            (string label, double value, _, _) = stats[i];
             float labelW = ImGui.CalcTextSize(label).X;
-            float valueW = ImGui.CalcTextSize(value.ToString()).X;
+            float valueW = ImGui.CalcTextSize(value.ToString("##,#0")).X;
             total += 14 + labelW + 4 + valueW;
             if (i > 0) total += 24;
         }
         return total;
     }
 
-    private static void DrawStatBadge(string label, int value, Vector4 dotColor, Func<string>? tooltip)
+    private static void DrawStatBadge(string label, double value, Vector4 dotColor, Func<string>? tooltip)
     {
         Vector2 cursorPos = ImGui.GetCursorScreenPos();
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
