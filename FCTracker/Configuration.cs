@@ -579,7 +579,24 @@ public class FCData
     [JsonIgnore]
     public HashSet<CharData>? MemberCIDsResolved
     {
-        get => field ??= this.MemberCIDs.Select(cid => Configuration.Instance.AllCharData.GetValueOrDefault(cid)).Where(d => d.CID != 0).Select(d => d!).ToHashSet();
+        get
+        {
+            if (field == null)
+            {
+                IEnumerable<CharData>? memberCIDsResolved = this.MemberCIDs.Select(cid => Configuration.Instance.AllCharData.GetValueOrDefault(cid)).Where(d => d.CID != 0).Select(d => d!);
+                HashSet<CharData> memberCIDsResolvedSet = [];
+
+                foreach (CharData charData in memberCIDsResolved)
+                    if(charData.FC != this.Id)
+                        this.MemberCIDs.Remove(charData.CID);
+                    else
+                        memberCIDsResolvedSet.Add(charData);
+
+                field = memberCIDsResolvedSet;
+            }
+
+            return field;
+        }
         set;
     }
 
